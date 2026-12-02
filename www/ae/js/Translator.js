@@ -1,5 +1,5 @@
 import { Cookie } from './Cookie.js';
-import { config } from './ae.js';
+import { config, safeHtml, Html } from './ae.js';
 
 const loadedLocales = new Map();
 export class Translator
@@ -52,15 +52,24 @@ export class Translator
 		Translator.cache = Object.assign(Translator.cache, translations);
 	}
 
+	/**
+	 * The translation of a key, as trusted HTML: the translations are markup, placed as HTML by Node. Each {} is
+	 * replaced by the next argument, escaped as text unless it is trusted HTML itself (another translation).
+	 */
 	static get(key)
 	{
 		if( !Translator.cache[key] )
 		{
 			console.warn("Undefined translation of " + key);
-			return '';
+			return new Html('');
 		}
 		let i = 0, a = arguments;
-		return Translator.cache[key].replace(/\{\}/g, function() { const v = a[++i]; return (typeof v != 'undefined' && v !== null ? v : ''); });
+		return new Html(Translator.cache[key].replace(/\{\}/g, function()
+		{
+			const v = a[++i];
+			if( v instanceof Html ) return v.markup;
+			return (typeof v != 'undefined' && v !== null ? safeHtml(v) : '');
+		}));
 	}
 
 	static change(locale)

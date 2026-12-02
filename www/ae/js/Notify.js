@@ -1,5 +1,5 @@
 import { Node } from './Node.js';
-import { css, config, safeHtml } from './ae.js';
+import { css, config } from './ae.js';
 css('ae.notify', config.corePath);
 
 export class Notify
@@ -20,7 +20,7 @@ export class Notify
 			click: function() { this.classList.remove('show'); const self = this; setTimeout(() => { self.remove(); }, 400); },
 			mouseover: function() { clearTimeout(timeout); },
 			mouseout: function() { const self = this; timeout = setTimeout(() => { self.classList.remove('show'); setTimeout(() => { self.remove(); }, 400); }, 3000); }
-			}, safeHtml(message)));
+			}, message));
 		window.requestAnimationFrame(function() { li.classList.add('show'); });
 		li.dispatchEvent(new Event('mouseout'));
 	}

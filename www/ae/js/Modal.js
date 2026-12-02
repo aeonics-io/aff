@@ -1,6 +1,6 @@
 import { Node } from './Node.js';
 import { Translator, locale } from './Translator.js';
-import { config, css, safeHtml } from './ae.js';
+import { config, css } from './ae.js';
 css('ae.modal', config.corePath);
 locale('default', config.corePath);
 	
@@ -32,7 +32,7 @@ export class Modal
 		const l = buttons.length - 1;
 		buttons.slice().reverse().forEach((b, i) =>
 		{
-			nodes.push( Node.button({click: function(e) { e.preventDefault(); p.ok(l - i); }}, typeof b == "string" ? safeHtml(b) : b) );
+			nodes.push( Node.button({click: function(e) { e.preventDefault(); p.ok(l - i); }}, b) );
 		});
 
 		p = Modal.custom(nodes, escapable||false);
@@ -85,7 +85,7 @@ export class Modal
 
 		if( escapable )
 		{
-			p.dom.firstChild.appendChild(Node.aside({className: 'close', click: function() { p.nok("closed"); }}, "&times;"));
+			p.dom.firstChild.appendChild(Node.aside({className: 'close', click: function() { p.nok("closed"); }}, "\u00d7"));
 			p._handler_1 = function(){ const n = document.querySelectorAll('body > div.modal'); if( n && p.dom == n[n.length-1] ) p.nok("escaped"); };
 			p._handler_2 = function(e)
 			{
