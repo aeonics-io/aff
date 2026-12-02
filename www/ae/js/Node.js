@@ -63,7 +63,7 @@ export class Node
 			attributes = c;
 		}
 
-		if( content )
+		if( content !== undefined && content !== null )
 			Node.append(node, content);
 
 		if( attributes )

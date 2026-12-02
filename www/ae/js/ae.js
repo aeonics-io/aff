@@ -68,7 +68,7 @@ export function css(path, base = config.sitePath)
  */
 export function safeHtml(text)
 {
-	if( !text ) return '';
+	if( text === null || text === undefined ) return '';
 	if( typeof text !== 'string' ) text = '' + text;
 	return text.replace(/&/g, '&amp;')
 		.replace(/</g, '&lt;')
