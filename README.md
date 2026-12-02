@@ -45,11 +45,15 @@ The import map keeps your page modules free from long relative paths and ships u
 - **Routing via hash fragments.** `App` inspects the URL and  loads pages from `./js/pages/<name>.js` where the name is pulled from the `hash (#)` part of the URL. I.e.: `#home` loads `home.js`.
 - **Pages are simple modules.** Export a `Page` subclass: Implement `show()` (and optionally `hide()`) and populate `this.dom` with your UI.
 - **DOM helpers.** `Node` builds elements without templating engines (e.g., `Node.div({className: 'box'}, [Node.h2('Title'), Node.p('Copy')])`).
+  A plain string is always placed as text, so data from a user or a server never becomes markup. Markup comes from trusted
+  HTML only: a translation (`Translator.get`), or a markup explicitly wrapped with `html('<b>...</b>')`. `safeHtml` escapes
+  a text for markup built by hand.
 - **REST-friendly fetch.** `Ajax.fetch/get/post` wrap `fetch` with timeouts, credential support, and automatic JSON parsing. Authorization headers can be provided globally or per call.
 - **UX utilities.**
   - `Notify` shows transient toast messages (`info/warning/success/error`).
   - `Modal` provides alert/confirm/prompt helpers and custom modal scaffolding.
-  - `Translator` lazy-loads locale bundles (`./js/locale/<lang>/<name>.js`) and replaces `{}` placeholders.
+  - `Translator` lazy-loads locale bundles (`./js/locale/<lang>/<name>.js`) and replaces `{}` placeholders. A translation is
+    trusted HTML: its placeholders are escaped, unless they are a translation themselves.
   - `Cookie` offers small helpers to set/get/unset cookies with sane defaults.
 - **Configuration.** Create `globalThis.config = {}` in your HTML before importing modules, then set `corePath` and `sitePath` values. The core reads from that shared object and loads the site defaults.
 

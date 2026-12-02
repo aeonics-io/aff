@@ -1,3 +1,5 @@
+import { Html } from './ae.js';
+
 export class Node
 {
 	static p(a, c) { 		return Node.create('p', a, c); }
@@ -54,14 +56,14 @@ export class Node
 	{
 		const node = tag instanceof HTMLElement || tag instanceof SVGElement ? tag : document.createElement(tag);
 
-		if( typeof attributes === 'string' || attributes instanceof HTMLElement || attributes instanceof SVGElement || Array.isArray(attributes) )
+		if( typeof attributes === 'string' || typeof attributes === 'number' || attributes instanceof Html || attributes instanceof HTMLElement || attributes instanceof SVGElement || Array.isArray(attributes) )
 		{
 			const c = content;
 			content = attributes;
 			attributes = c;
 		}
 
-		if( content )
+		if( content !== undefined && content !== null )
 			Node.append(node, content);
 
 		if( attributes )
@@ -83,10 +85,16 @@ export class Node
 		return node;
 	}
 	
+	/**
+	 * Appends content to a node: a node as is, trusted HTML (a translation, or html()) as markup, and anything else,
+	 * a string included, as text. An array appends each of its items, null and undefined are skipped.
+	 */
 	static append(node, content)
 	{
-		if( typeof content == 'string' )
-			node.innerHTML = content;
+		if( content instanceof Html )
+			node.innerHTML = content.markup;
+		else if( typeof content == 'string' || typeof content == 'number' )
+			node.textContent = content;
 		else
 		{
 			if( !Array.isArray(content) ) content = [content];
@@ -101,15 +109,17 @@ export class Node
 			
 			for( const c of content)
 			{
-				if( c === null ) continue;
-				if( typeof c === "string")
+				if( c === null || c === undefined ) continue;
+				if( c instanceof Html )
 				{
 					const temp = document.createElement("template");
-					temp.innerHTML = c;
+					temp.innerHTML = c.markup;
 					node.append(...temp.content.childNodes);
 				}
-				else
+				else if( c instanceof window.Node )
 					node.append(c);
+				else
+					node.append('' + c);
 			}
 		}
 		
