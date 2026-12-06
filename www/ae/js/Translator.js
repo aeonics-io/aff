@@ -34,7 +34,7 @@ export class Translator
 		}
 		
 		if( config.noCache )
-			path += '?_', Date.now();
+			path += '?_' + Date.now();
 		else if( loadedLocales.has(path) )
 			return loadedLocales.get(path);
 		
